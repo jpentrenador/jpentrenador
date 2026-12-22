@@ -2,281 +2,179 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JP Entrenador — Panel de Rutinas</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c09">
+<title>Mis rutinas · JP Entrenador</title>
+<link rel="apple-touch-icon" href="../assets/icono-jp.png">
+<link rel="icon" type="image/png" sizes="512x512" href="../assets/icono-jp.png">
+<meta name="apple-mobile-web-app-title" content="Mis rutinas">
+<meta name="application-name" content="Mis rutinas">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,800&display=swap">
 <style>
-:root{--black:#080808;--dark:#111;--border:#252525;--accent:#C8F135;--adim:rgba(200,241,53,.1);--text:#efefef;--muted:#777;--white:#fff;--blue:#7dd3fc;--pink:#f9a8d4;}
-*{margin:0;padding:0;box-sizing:border-box;}
-html{overflow-x:hidden;}
-body{background:var(--black);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;min-height:100vh;}
-.topbar{position:sticky;top:0;z-index:100;background:rgba(8,8,8,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:56px;}
-.logo{display:flex;align-items:center;gap:9px;}
-.logo-mark{width:32px;height:32px;min-width:32px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
-.logo-name{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2.5px;color:var(--white);}
-.logo-name em{color:var(--accent);font-style:normal;}
-.topbar-badge{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--muted);text-transform:uppercase;}
-.hero{padding:32px 20px 24px;border-bottom:1px solid var(--border);background:linear-gradient(120deg,#080808 0%,#101400 60%,#080808 100%);position:relative;overflow:hidden;}
-.hero::after{content:'RUTINAS';position:absolute;right:-10px;bottom:-20px;font-family:'Bebas Neue',sans-serif;font-size:100px;color:rgba(200,241,53,.03);letter-spacing:-3px;pointer-events:none;}
-.hero-sup{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
-.hero-h{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;color:var(--white);margin-bottom:4px;}
-.hero-sub{font-size:12px;color:var(--muted);}
-.wrap{max-width:860px;margin:0 auto;padding:32px 20px 60px;}
+/* Panel del entrenador: buscar una rutina y mandársela a un alumno en dos toques. */
+:root{
+  --bg:#0b0c09; --surface:#17190f; --line:#2e3222;
+  --fg:#f5f7ec; --muted:#c2c7b2; --lime:#c8f135; --ink:#0b0c09;
+  --men:#7dd3fc; --women:#ff9db8; --wa:#25d366; --old:#ffb547;
+  --display:'Bebas Neue','Arial Narrow',Impact,sans-serif;
+  --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;font-size:17px;
+}
+*{box-sizing:border-box}
+html,body,button,a,input{touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.4;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button,a,input{font-family:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
-/* GENDER TABS */
-.gender-tabs{display:flex;gap:8px;margin-bottom:28px;}
-.gtab{flex:1;padding:12px 16px;border-radius:10px;border:1px solid var(--border);background:var(--dark);cursor:pointer;text-align:center;transition:all .18s;}
-.gtab:hover{border-color:var(--accent);}
-.gtab.active-h{background:rgba(125,211,252,.08);border-color:rgba(125,211,252,.5);}
-.gtab.active-m{background:rgba(249,168,212,.08);border-color:rgba(249,168,212,.5);}
-.gtab-icon{font-size:22px;margin-bottom:4px;}
-.gtab-label{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;}
-.gtab.active-h .gtab-label{color:var(--blue);}
-.gtab.active-m .gtab-label{color:var(--pink);}
+.top{background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-direction:column;gap:12px;padding-block:14px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:1.6rem;letter-spacing:.05em;line-height:1}
+.brand b{color:var(--lime);font-weight:400}
+.mark{width:36px;height:36px;border-radius:9px;background:var(--lime);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:1.3rem}
+.search{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--surface);padding:0 16px;font-size:1.05rem}
+.search:focus{border-color:var(--lime);outline:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:42px;padding:0 16px;border-radius:999px;border:2px solid var(--line);font-weight:800;font-size:.95rem}
+.chip[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.name{display:flex;gap:8px;align-items:center}
+.name input{flex:1;min-width:0;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--surface);padding:0 14px;font-size:1rem}
+.name input:focus{border-color:var(--lime);outline:none}
+.name label{font-weight:800;font-size:.9rem;color:var(--muted);white-space:nowrap}
 
-/* CATEGORY */
-.cat-section{margin-bottom:32px;}
-.cat-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
-.cat-title{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:var(--white);}
-.cat-line{flex:1;height:1px;background:var(--border);}
-.cat-badge{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:2px 8px;border-radius:20px;}
-.cat-badge.avanzada{background:rgba(200,241,53,.1);border:1px solid rgba(200,241,53,.3);color:var(--accent);}
-.cat-badge.tempo{background:rgba(125,211,252,.1);border:1px solid rgba(125,211,252,.3);color:var(--blue);}
-
-/* CARDS */
-.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;}
-.rcard{background:var(--dark);border:1px solid var(--border);border-radius:12px;padding:16px 18px;text-decoration:none;display:flex;flex-direction:column;gap:8px;transition:all .2s;position:relative;overflow:hidden;}
-.rcard::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(200,241,53,.04),transparent);opacity:0;transition:opacity .2s;}
-.rcard:hover{border-color:rgba(200,241,53,.4);transform:translateY(-2px);}
-.rcard:hover::after{opacity:1;}
-.rcard.tempo-card{border-color:rgba(125,211,252,.2);}
-.rcard.tempo-card:hover{border-color:rgba(125,211,252,.5);}
-.rcard.tempo-card::after{background:linear-gradient(135deg,rgba(125,211,252,.04),transparent);}
-.rcard-top{display:flex;align-items:center;justify-content:space-between;}
-.rcard-level{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--accent);}
-.rcard.tempo-card .rcard-level{color:var(--blue);}
-.rcard-mes{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
-.rcard-name{font-size:13px;font-weight:600;color:var(--white);line-height:1.3;}
-.rcard-pills{display:flex;gap:6px;flex-wrap:wrap;}
-.rpill{font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:2px 7px;border-radius:10px;background:#1a1a1a;border:1px solid var(--border);color:var(--muted);}
-.rcard-arrow{font-size:16px;color:var(--muted);margin-top:4px;transition:color .2s;}
-.rcard:hover .rcard-arrow{color:var(--accent);}
-.rcard.tempo-card:hover .rcard-arrow{color:var(--blue);}
-
-/* COPY BTN */
-.copy-btn{display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:10px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .15s;margin-top:4px;width:fit-content;}
-.copy-btn:hover{border-color:var(--accent);color:var(--accent);}
-.copy-btn.copied{border-color:var(--accent);color:var(--accent);}
-
-/* GENDER PANEL */
-.gender-panel{display:none;}
-.gender-panel.active{display:block;}
-
-/* EMPTY */
-.empty{padding:32px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--border);border-radius:12px;}
+main{display:flex;flex-direction:column;gap:26px;padding-block:20px 48px}
+h2{margin:0 0 10px;font-size:.95rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.title{font-family:var(--display);font-size:2.3rem;line-height:.9;padding-top:.08em}
+.title small{display:block;font-family:var(--body);font-size:.85rem;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:4px;line-height:1.3}
+.tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-size:.75rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:5px 9px;border-radius:999px;border:2px solid currentColor;white-space:nowrap}
+.tag.h{color:var(--men)} .tag.m{color:var(--women)} .tag.pr{color:var(--lime)} .tag.old{color:var(--old)}
+.days{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:.95rem}
+.days b{color:var(--lime);font-weight:800}
+.plan{font-size:.9rem;color:var(--muted);margin:0}
+.acts{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px}
+.btn{min-height:50px;border-radius:12px;font-weight:800;font-size:.95rem;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;border:2px solid var(--line)}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#06210f}
+.empty{color:var(--muted);text-align:center;padding:24px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--lime);color:var(--ink);font-weight:800;padding:12px 18px;border-radius:12px;z-index:20}
+.help{background:var(--surface);border-radius:16px;padding:16px;font-size:.95rem;color:var(--muted)}
+.help b{color:var(--fg)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <div class="logo">
-    <div class="logo-mark">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#080808" stroke-width="2.8" stroke-linecap="round"><path d="M6 4v16M18 4v16M3 8h18M3 16h18"/></svg>
-    </div>
-    <div class="logo-name"><em>JP</em> ENTRENADOR</div>
+<div class="top"><div class="wrap">
+  <div class="brand"><span class="mark">JP</span><span><b>Mis</b> rutinas</span></div>
+  <input class="search" id="q" type="search" placeholder="Buscar: ADV11, sentadilla, mujeres…" autocomplete="off">
+  <div class="chips" id="chips">
+    <button class="chip" data-g="" aria-pressed="true">Todas</button>
+    <button class="chip" data-g="h" aria-pressed="false">♂ Hombres</button>
+    <button class="chip" data-g="m" aria-pressed="false">♀ Mujeres</button>
   </div>
-  <div class="topbar-badge">Panel de rutinas</div>
-</div>
+  <div class="name"><label for="alumno">Alumno</label><input id="alumno" placeholder="Nombre (opcional)" autocomplete="off"></div>
+</div></div>
 
-<div class="hero">
-  <div class="hero-sup">JP Entrenador</div>
-  <div class="hero-h">PANEL DE RUTINAS</div>
-  <div class="hero-sub">Seleccioná género y copiá el link para enviarle al alumno</div>
-</div>
-
-<div class="wrap">
-
-  <!-- TABS GÉNERO -->
-  <div class="gender-tabs">
-    <div class="gtab active-h" id="tab-h" onclick="setGender('h')">
-      <div class="gtab-icon">♂</div>
-      <div class="gtab-label">Hombres</div>
-    </div>
-    <div class="gtab" id="tab-m" onclick="setGender('m')">
-      <div class="gtab-icon">♀</div>
-      <div class="gtab-label">Mujeres</div>
-    </div>
-  </div>
-
-  <!-- PANEL HOMBRES -->
-  <div class="gender-panel active" id="panel-h">
-
-    <div class="cat-section">
-      <div class="cat-header">
-        <div class="cat-title">AVANZADAS</div>
-        <div class="cat-line"></div>
-        <div class="cat-badge avanzada">Progresión pesada</div>
-      </div>
-      <div class="cards-grid">
-
-        <a class="rcard" href="https://jpentrenador.github.io/jpentrenador/adv2/mes1-hombres/index.html" target="_blank">
-          <div class="rcard-top">
-            <div class="rcard-level">ADV 2</div>
-            <div class="rcard-mes">Mes 1</div>
-          </div>
-          <div class="rcard-name">Fuerza e Hipertrofia</div>
-          <div class="rcard-pills"><span class="rpill">4×8→10→12→6</span><span class="rpill">♂ Hombres</span></div>
-          <button class="copy-btn" onclick="copyLink(event,'https://jpentrenador.github.io/jpentrenador/adv2/mes1-hombres/index.html',this)">📋 Copiar link</button>
-          <div class="rcard-arrow">→</div>
-        </a>
-
-        <a class="rcard" href="https://jpentrenador.github.io/jpentrenador/adv3/mes1-hombres/index.html" target="_blank">
-          <div class="rcard-top">
-            <div class="rcard-level">ADV 3</div>
-            <div class="rcard-mes">Mes 1</div>
-          </div>
-          <div class="rcard-name">Fuerza e Hipertrofia</div>
-          <div class="rcard-pills"><span class="rpill">4×8→10→12→6</span><span class="rpill">♂ Hombres</span></div>
-          <button class="copy-btn" onclick="copyLink(event,'https://jpentrenador.github.io/jpentrenador/adv3/mes1-hombres/index.html',this)">📋 Copiar link</button>
-          <div class="rcard-arrow">→</div>
-        </a>
-
-        <a class="rcard" href="https://jpentrenador.github.io/jpentrenador/adv6/mes1-hombres/index.html" target="_blank">
-          <div class="rcard-top">
-            <div class="rcard-level">ADV 6</div>
-            <div class="rcard-mes">Mes 1</div>
-          </div>
-          <div class="rcard-name">Fuerza e Hipertrofia</div>
-          <div class="rcard-pills"><span class="rpill">4×5→4×4→3×3→2×2</span><span class="rpill">♂ Hombres</span></div>
-          <button class="copy-btn" onclick="copyLink(event,'https://jpentrenador.github.io/jpentrenador/adv6/mes1-hombres/index.html',this)">📋 Copiar link</button>
-          <div class="rcard-arrow">→</div>
-        </a>
-
-      </div>
-    </div>
-
-    <div class="cat-section">
-      <div class="cat-header">
-        <div class="cat-title">TEMPO</div>
-        <div class="cat-line"></div>
-        <div class="cat-badge tempo">Control y técnica</div>
-      </div>
-      <div class="cards-grid">
-
-        <a class="rcard tempo-card" href="https://jpentrenador.github.io/jpentrenador/adv4/mes1-hombres/index.html" target="_blank">
-          <div class="rcard-top">
-            <div class="rcard-level">ADV 4</div>
-            <div class="rcard-mes">Mes 1</div>
-          </div>
-          <div class="rcard-name">Familias de la Fuerza</div>
-          <div class="rcard-pills"><span class="rpill">4×5→4×4→3×3→2×2</span><span class="rpill">♂ Hombres</span></div>
-          <button class="copy-btn" onclick="copyLink(event,'https://jpentrenador.github.io/jpentrenador/adv4/mes1-hombres/index.html',this)">📋 Copiar link</button>
-          <div class="rcard-arrow">→</div>
-        </a>
-
-        <a class="rcard tempo-card" href="https://jpentrenador.github.io/jpentrenador/adv5/mes1-hombres/index.html" target="_blank">
-          <div class="rcard-top">
-            <div class="rcard-level">ADV 5</div>
-            <div class="rcard-mes">Mes 1</div>
-          </div>
-          <div class="rcard-name">Fuerza e Hipertrofia</div>
-          <div class="rcard-pills"><span class="rpill">4×6→8→10→6</span><span class="rpill">♂ Hombres</span></div>
-          <button class="copy-btn" onclick="copyLink(event,'https://jpentrenador.github.io/jpentrenador/adv5/mes1-hombres/index.html',this)">📋 Copiar link</button>
-          <div class="rcard-arrow">→</div>
-        </a>
-
-        <a class="rcard tempo-card" href="https://jpentrenador.github.io/jpentrenador/tempo/mes1-hombres/index.html" target="_blank">
-          <div class="rcard-top">
-            <div class="rcard-level">TEMPO</div>
-            <div class="rcard-mes">Mes 1</div>
-          </div>
-          <div class="rcard-name">Fuerza con Control</div>
-          <div class="rcard-pills"><span class="rpill">4×6→8→10→6</span><span class="rpill">♂ Hombres</span></div>
-          <button class="copy-btn" onclick="copyLink(event,'https://jpentrenador.github.io/jpentrenador/tempo/mes1-hombres/index.html',this)">📋 Copiar link</button>
-          <div class="rcard-arrow">→</div>
-        </a>
-
-      </div>
-    </div>
-
-  </div>
-
-  <!-- PANEL MUJERES -->
-  <div class="gender-panel" id="panel-m">
-
-    <div class="cat-section">
-      <div class="cat-header">
-        <div class="cat-title">AVANZADAS</div>
-        <div class="cat-line"></div>
-        <div class="cat-badge avanzada">Progresión pesada</div>
-      </div>
-      <div class="cards-grid">
-
-        <a class="rcard" href="https://jpentrenador.github.io/jpentrenador/adv1/mes1-mujeres/index.html" target="_blank">
-          <div class="rcard-top">
-            <div class="rcard-level">ADV 1</div>
-            <div class="rcard-mes">Mes 1</div>
-          </div>
-          <div class="rcard-name">Fuerza e Hipertrofia</div>
-          <div class="rcard-pills"><span class="rpill">4×8→10→12→6</span><span class="rpill">♀ Mujeres</span></div>
-          <button class="copy-btn" onclick="copyLink(event,'https://jpentrenador.github.io/jpentrenador/adv1/mes1-mujeres/index.html',this)">📋 Copiar link</button>
-          <div class="rcard-arrow">→</div>
-        </a>
-
-        <a class="rcard" href="https://jpentrenador.github.io/jpentrenador/adv2/mes1-mujeres/index.html" target="_blank">
-          <div class="rcard-top">
-            <div class="rcard-level">ADV 2</div>
-            <div class="rcard-mes">Mes 1</div>
-          </div>
-          <div class="rcard-name">Fuerza e Hipertrofia</div>
-          <div class="rcard-pills"><span class="rpill">4×8→10→12→6</span><span class="rpill">♀ Mujeres</span></div>
-          <button class="copy-btn" onclick="copyLink(event,'https://jpentrenador.github.io/jpentrenador/adv2/mes1-mujeres/index.html',this)">📋 Copiar link</button>
-          <div class="rcard-arrow">→</div>
-        </a>
-
-        <a class="rcard" href="https://jpentrenador.github.io/jpentrenador/adv3/mes1-mujeres/index.html" target="_blank">
-          <div class="rcard-top">
-            <div class="rcard-level">ADV 3</div>
-            <div class="rcard-mes">Mes 1</div>
-          </div>
-          <div class="rcard-name">Fuerza e Hipertrofia</div>
-          <div class="rcard-pills"><span class="rpill">4×6→8→10→6</span><span class="rpill">♀ Mujeres</span></div>
-          <button class="copy-btn" onclick="copyLink(event,'https://jpentrenador.github.io/jpentrenador/adv3/mes1-mujeres/index.html',this)">📋 Copiar link</button>
-          <div class="rcard-arrow">→</div>
-        </a>
-
-      </div>
-    </div>
-
-  </div>
-
-</div>
+<main class="wrap" id="main"></main>
+<div class="toast" id="toast" hidden></div>
 
 <script>
-function setGender(g){
-  document.getElementById('panel-h').classList.toggle('active', g==='h');
-  document.getElementById('panel-m').classList.toggle('active', g==='m');
-  document.getElementById('tab-h').className = 'gtab' + (g==='h' ? ' active-h' : '');
-  document.getElementById('tab-m').className = 'gtab' + (g==='m' ? ' active-m' : '');
+/* ══════════ RUTINAS ══════════
+   Para sumar una rutina nueva: agregar una línea acá (las más nuevas arriba).
+   g: 'h' hombres · 'm' mujeres · old: formato anterior (todavía no pasada al formato fácil) */
+const BASE='https://jpentrenador.github.io/jpentrenador/';
+const ROUTINES=[
+  {id:'ADV11',g:'h',path:'adv11/mes1-hombres/',days:['Piernas · tracción','Bisagra · empuje','Empuje · tracción'],plan:'Fuerza 4×5→2×2 con peso calculado · superseries de 2 y de 3',keys:'sentadilla pausa despegue sumo press plano dominadas'},
+  {id:'ADV10',g:'h',path:'adv10/mes1-hombres/',days:['Piernas · hombros','Espalda · piernas','Pecho · brazos','Bisagra · espalda'],plan:'4 días · Fuerza 5×5→2×2 con peso calculado · superseries',keys:'sentadilla remo pendlay press plano peso muerto'},
+  {id:'ADV9',g:'h',path:'adv9/mes1-hombres/',days:['Piernas · tracción','Bisagra · empuje','Empuje · glúteos'],plan:'Fuerza 4×5→2×2 con peso calculado · superseries de 2 y de 3',keys:'sentadilla pausa peso muerto pausa press plano pausa'},
+  {id:'ADV8',g:'m',path:'adv8/mes1-mujeres/',days:['Bisagra · glúteos','Piernas · tracción','Empuje · glúteos'],plan:'Fuerza 4×5→2×2 con peso calculado · superseries de 2 y de 3',keys:'peso muerto sentadilla zombie press plano pausa hip thrust'},
+  {id:'ADV7',g:'h',path:'adv7/mes1-hombres/',days:['Piernas · empuje','Bisagra · tracción','Tren superior · fuerza'],plan:'Fuerza 4×5→2×2 con peso calculado · dominadas y paralelas con lastre',keys:'sentadilla peso muerto dominadas paralelas'},
+  {id:'ADV6',g:'h',path:'adv6/mes1-hombres/',days:['Inferior dominante de rodilla','Dominante de cadera','Tren superior dominante'],plan:'Principal 4×5→2×2 con peso calculado · superserie · complementarios',keys:'sentadilla hip thrust press plano remo pendlay'},
+  {id:'ADV5',g:'h',path:'adv5/mes1-hombres/',days:['Empuje + tracción con control','Posterior + fuerza vertical','Full body tempo + control'],plan:'Superseries 4×6→8→10→6 · complementarios 4×10-12',keys:'sentadilla tempo peso muerto press plano tempo'},
+  {id:'ADV4',g:'h',path:'adv4/mes1-hombres/',days:['Empuje · piernas dominante','Tracción · piernas dominante','Tren superior dominante'],plan:'Core · principal 4×5→2×2 con peso calculado · hipertrofia',keys:'sentadilla tempo peso muerto tempo press plano box remo pendlay'},
+  {id:'ADV3',g:'m',path:'adv3/mes1-mujeres/',days:['Inferior + superior','Posterior + funcional','Full body control'],plan:'Superseries 4×6→8→10→6 · complementarios 4×10-12',keys:'sentadilla hip thrust peso muerto sumo'},
+  {id:'ADV3',g:'h',path:'adv3/mes1-hombres/',days:['Empuje inferior dominante','Empuje de cadera dominante','Tren superior dominante'],old:1},
+  {id:'ADV2',g:'h',path:'adv2/mes1-hombres/',days:['Empuje de cadera dominante','Tracción inferior dominante','Tren superior dominante'],old:1},
+  {id:'ADV2',g:'m',path:'adv2/mes1-mujeres/',days:['Inferior dominante de rodilla','Dominante de cadera','Posterior y tren superior'],old:1},
+  {id:'ADV1',g:'m',path:'adv1/mes1-mujeres/',days:['Empuje inferior dominante','Empuje de cadera dominante','Tren superior dominante'],old:1},
+  {id:'Avanzado',g:'h',path:'avanzado/mes1-hombres/',days:['Empuje inferior dominante','Tracción inferior dominante','Tren superior dominante'],old:1},
+  {id:'Tempo',g:'h',path:'tempo/mes1-hombres/',days:['Tren inferior + superior','Posterior + empuje','Full body control'],old:1},
+];
+const PRIMER_REP={url:'https://jp-entrenador.netlify.app/',pass:'30568533'};
+
+/* ══════════ MENSAJES ══════════ */
+const hola=()=>{const n=$('alumno').value.trim();return n?`¡Hola ${n}! 💪`:'¡Hola! 💪';};
+function msgRutina(r){
+  return `${hola()} Esta es tu rutina: *${r.id} · Mes 1*\n👉 ${BASE}${r.path}\n\n`+
+  `*Cómo usarla:*\n1. Abrila desde el celular.\n2. Ponela en tu pantalla de inicio, así la tenés como una app:\n   • iPhone: Safari → Compartir → "Agregar a pantalla de inicio"\n   • Android: Chrome → ⋮ → "Agregar a la pantalla principal"\n`+
+  `3. Cada vez que entres te muestra el día que te toca. Tocá *Empezar* y seguí los pasos.\n4. Al terminar, tocá *Terminé el entrenamiento* y mandame el reporte.\n\nCualquier duda me escribís. ¡Vamos! 🔥`;
+}
+function msgPrimerRep(){
+  return `${hola()} ¡Bienvenido a *Primer Rep*!\n👉 ${PRIMER_REP.url}\n🔑 Contraseña: *${PRIMER_REP.pass}*\n\n`+
+  `*Antes de empezar:*\n1. Abrí el link desde el celular y poné la contraseña.\n2. Mirá los 3 videos de inicio.\n3. Poné la app en tu pantalla de inicio (adentro te explica cómo).\n4. Tocá *Ir al Mes 1* y arrancá.\n\nLos sábados de 9 a 10 tenemos la sesión en vivo por Meet, el botón está en la app. ¡Vamos! 🔥`;
 }
 
-function copyLink(e, url, btn){
-  e.preventDefault();
-  e.stopPropagation();
-  navigator.clipboard.writeText(url).then(()=>{
-    btn.textContent = '✓ Copiado!';
-    btn.classList.add('copied');
-    setTimeout(()=>{btn.textContent='📋 Copiar link';btn.classList.remove('copied');}, 2000);
-  }).catch(()=>{
-    // Fallback
-    const ta = document.createElement('textarea');
-    ta.value = url; document.body.appendChild(ta);
-    ta.select(); document.execCommand('copy');
-    document.body.removeChild(ta);
-    btn.textContent = '✓ Copiado!';
-    setTimeout(()=>btn.textContent='📋 Copiar link', 2000);
+/* ══════════ PANTALLA ══════════ */
+const $=id=>document.getElementById(id);
+let G='';
+const GL={h:'♂ Hombres',m:'♀ Mujeres'};
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function card(r,i){
+  return `<article class="card">
+    <div class="head"><div class="title">${r.id}<small>Mes 1 · ${r.days.length} días</small></div>
+      <div class="tags"><span class="tag ${r.g}">${GL[r.g]}</span>${r.old?'<span class="tag old">Formato anterior</span>':''}</div></div>
+    <ul class="days">${r.days.map((d,k)=>`<li><b>Día ${k+1}</b> · ${d}</li>`).join('')}</ul>
+    ${r.plan?`<p class="plan">${r.plan}</p>`:''}
+    <div class="acts">
+      <a class="btn wa" data-send="${i}" href="#" target="_blank" rel="noopener">📲 Mandar</a>
+      <button class="btn" data-copy="${i}">📋 Link</button>
+      <a class="btn" href="${BASE}${r.path}#prueba" target="_blank" rel="noopener">👁 Ver</a>
+    </div></article>`;
+}
+function render(){
+  const q=norm($('q').value.trim());
+  const match=r=>(!G||r.g===G)&&(!q||norm(`${r.id} ${GL[r.g]} ${r.days.join(' ')} ${r.plan||''} ${r.keys||''}`).includes(q));
+  const list=ROUTINES.map((r,i)=>[r,i]).filter(([r])=>match(r));
+  const showPR=!q||norm('primer rep iniciantes principiantes programa 3 meses netlify').includes(q);
+  const nuevas=list.filter(([r])=>!r.old),viejas=list.filter(([r])=>r.old);
+  $('main').innerHTML=
+    (showPR&&!G?`<section><h2>Programa iniciantes</h2><div class="list"><article class="card">
+      <div class="head"><div class="title">Primer Rep<small>3 meses · 3 días por semana</small></div><div class="tags"><span class="tag pr">Iniciantes</span></div></div>
+      <p class="plan">Con contraseña, videos de inicio y sesión en vivo los sábados. El mensaje incluye la contraseña.</p>
+      <div class="acts"><a class="btn wa" data-send="pr" href="#" target="_blank" rel="noopener">📲 Mandar</a><button class="btn" data-copy="pr">📋 Link</button><a class="btn" href="${PRIMER_REP.url}" target="_blank" rel="noopener">👁 Ver</a></div>
+    </article></div></section>`:'')+
+    (nuevas.length?`<section><h2>Rutinas individuales · ${nuevas.length}</h2><div class="list">${nuevas.map(([r,i])=>card(r,i)).join('')}</div></section>`:'')+
+    (viejas.length?`<section><h2>Formato anterior · ${viejas.length}</h2><div class="list">${viejas.map(([r,i])=>card(r,i)).join('')}</div></section>`:'')+
+    (!list.length&&!(showPR&&!G)?`<p class="empty">No encontré rutinas con "${$('q').value}".</p>`:'')+
+    `<section class="help"><b>Cómo se usa:</b> escribí el nombre del alumno arriba (opcional), buscá la rutina y tocá <b>📲 Mandar</b>: se abre WhatsApp con el mensaje listo para elegir el contacto. <b>👁 Ver</b> la abre en modo prueba, sin tocar el progreso de nadie.</section>`;
+  document.querySelectorAll('[data-send]').forEach(a=>{
+    const k=a.dataset.send;
+    const upd=()=>{a.href='https://wa.me/?text='+encodeURIComponent(k==='pr'?msgPrimerRep():msgRutina(ROUTINES[+k]));};
+    upd();a.addEventListener('pointerdown',upd);a.addEventListener('focus',upd);
+  });
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.copy,url=k==='pr'?PRIMER_REP.url:BASE+ROUTINES[+k].path;
+    const done=()=>toast('Link copiado');
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,()=>fallback(url,done));else fallback(url,done);
   });
 }
+function fallback(t,done){const i=document.createElement('textarea');i.value=t;document.body.appendChild(i);i.select();try{document.execCommand('copy');done();}catch(e){prompt('Copiá el link:',t);}i.remove();}
+let tt=null;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1800);}
+$('q').addEventListener('input',render);
+$('alumno').addEventListener('input',()=>document.querySelectorAll('[data-send]').forEach(a=>a.dispatchEvent(new Event('focus'))));
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{G=c.dataset.g;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));render();});
+render();
 </script>
 </body>
 </html>
