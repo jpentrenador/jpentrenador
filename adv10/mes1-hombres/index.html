@@ -163,6 +163,14 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .calgrid .c.tr{background:var(--lime);color:var(--ink);font-weight:800}
 .calgrid .c.hoy{outline:2px solid var(--core);outline-offset:-2px}
 .calgrid .c.out{opacity:0}
+/* ── compartir en Instagram ── */
+.share{display:flex;flex-direction:column;gap:16px;align-items:stretch}
+.share h1{margin:0}
+.storyprev{display:block;width:100%;max-width:300px;aspect-ratio:9/16;align-self:center;border-radius:18px;background:var(--surface);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.shrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shrow .cta{font-size:1.5rem;min-height:64px}
+.cta.ig{background:linear-gradient(90deg,#f9ce34,#ee2a7b 55%,#6228d7);color:#fff}
+.shnote{font-size:.95rem;color:var(--muted);text-align:center;margin:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -561,6 +569,9 @@ function buildReport(name,only){
       `\n  ${faltan?`⚠️ Faltaron series en ${faltan} bloque${faltan>1?'s':''}`:'✓ Todas las series hechas'}${lines}`;
   });
   const P=PROG[t?t[0]:4];
+  if(only){const f=S.doneOn[`w${only.w}d${only.d}`];
+    return `📊 *Reporte JP Entrenador · Semana ${only.w} · Día ${only.d+1}*\n👤 ${name} — ${ROUTINE}\n📅 Entrenamiento ${hechos} de ${ORDER.length}${f?` · ${dmy(f)}`:''}\n`+
+      (det?det.replace(/^\n\n\*S\d+ · Día \d+\*[^\n]*/,''):'\n• Sin datos anotados')+`\n\n_Enviado desde la app de JP Entrenador_`;}
   return `📊 *Reporte JP Entrenador${only?` · S${only.w} Día ${only.d+1}`:' · mes completo'}*\n👤 ${name} — ${ROUTINE}\n\n`+
     `📅 *Progreso:* ${hechos} / ${ND*4} entrenamientos${t?` · le toca Semana ${t[0]} · Día ${t[1]+1} (principal ${P.sets}×${P.reps} al ${Math.round(P.pct*100)}%)`:' · mes completo ✅'}${sem}\n\n`+
     `🗓️ *Días entrenados:* ${fechas}\n\n`+
@@ -586,8 +597,76 @@ function renderReport(afterDay){
 function doneScreen(nx){
   $('finBody').innerHTML=`${CHECK}<h1>¡Listo por hoy!</h1>
     <p>${nx?`La próxima vez que entres vas a ver directo el <b>Día ${nx[1]+1}</b>${nx[0]!==cur.w?` de la <b>Semana ${nx[0]}</b>`:''}. No tenés que buscar nada.`:'Terminaste el mes completo.'}</p>
-    <button class="cta" id="homeBtn">Volver al inicio</button>`;
+    <button class="cta ig pulse" id="shareBtn">📸 Compartir en Instagram</button>
+    <button class="cta ghost" id="homeBtn">Volver al inicio</button>`;
   $('homeBtn').onclick=renderHome;
+  $('shareBtn').onclick=()=>renderShare({w:cur.w,d:cur.d});
+}
+/* ══════════ HISTORIA PARA INSTAGRAM ══════════ */
+const IG='@entrenadorjp';
+let SHOT=null;   // la foto elegida: queda solo en el celular, no se sube a ningún lado
+const _DI=typeof DI!=='undefined'?DI:[0,1,2];
+const _kgOf=(w,d,it)=>typeof kgOf==='function'?kgOf(w,d,it):(S[kgKey(w,d,it.key)]||'');
+function kgMovidos(w,d){let t=0;
+  steps(w,d).forEach(st=>{if(st.kind==='core')return;const done=S.rounds[`${w}|${d}|${st.id}`]||0;
+    st.items.forEach(it=>{const kg=parseFloat(String(_kgOf(w,d,it)).replace(',','.'))||0;t+=kg*(parseInt(it.reps)||0)*Math.min(done,it.sets);});});
+  return Math.round(t);}
+const nBloques=(w,d)=>steps(w,d).filter(st=>st.kind!=='core').length;
+const RT=ROUTINE, RT_SHORT=ROUTINE.split(' · ')[0];
+function hito(w,d){
+  if(!today())return{eyebrow:RT.toUpperCase(),big:(RT.match(/Mes \d+/)||['Mes 1'])[0].toUpperCase(),sub:'TERMINADO 🏆'};
+  if(_DI.every(x=>isDone(w,x)))return{eyebrow:`${RT_SHORT} · ¡SEMANA COMPLETA!`,big:`SEMANA ${w}`,sub:'COMPLETA 🔥'};
+  return{eyebrow:`${RT_SHORT} · SEMANA ${w} DE 4`,big:`DÍA ${d+1}`,sub:'COMPLETADO ✓'};}
+const LOGO=new Image();LOGO.src='../../assets/icono-jp.png';
+async function drawStory(cv,{w,d}){
+  const W=1080,H=1920,x=cv.getContext('2d');cv.width=W;cv.height=H;
+  try{await Promise.all(['300px "Bebas Neue"','800 40px "DM Sans"','600 40px "DM Sans"'].map(f=>document.fonts.load(f)));}catch(e){}
+  const D='"Bebas Neue","Arial Narrow",Impact,sans-serif',B='"DM Sans",system-ui,sans-serif';
+  const rr=(X,Y,w2,h2,r)=>{x.beginPath();if(x.roundRect)x.roundRect(X,Y,w2,h2,r);else x.rect(X,Y,w2,h2);};
+  if(SHOT){const r=Math.max(W/SHOT.width,H/SHOT.height),sw=SHOT.width*r,sh=SHOT.height*r;x.drawImage(SHOT,(W-sw)/2,(H-sh)/2,sw,sh);}
+  else{const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1f2a0c');g.addColorStop(1,'#0b0c09');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.save();x.globalAlpha=.07;x.fillStyle='#c8f135';x.font=`1100px ${D}`;x.textAlign='center';x.fillText('JP',W/2,1250);x.restore();}
+  let g=x.createLinearGradient(0,0,0,420);g.addColorStop(0,'rgba(11,12,9,.75)');g.addColorStop(1,'rgba(11,12,9,0)');x.fillStyle=g;x.fillRect(0,0,W,420);
+  g=x.createLinearGradient(0,H*.38,0,H);g.addColorStop(0,'rgba(11,12,9,0)');g.addColorStop(.45,'rgba(11,12,9,.86)');g.addColorStop(1,'rgba(11,12,9,.97)');x.fillStyle=g;x.fillRect(0,H*.38,W,H*.62);
+  const lx=80,ly=110,ls=120;
+  if(LOGO.complete&&LOGO.naturalWidth){x.save();rr(lx,ly,ls,ls,28);x.clip();x.drawImage(LOGO,lx,ly,ls,ls);x.restore();}
+  else{x.fillStyle='#c8f135';rr(lx,ly,ls,ls,28);x.fill();x.fillStyle='#0b0c09';x.font=`84px ${D}`;x.textAlign='center';x.fillText('JP',lx+ls/2,ly+96);}
+  x.textAlign='left';x.fillStyle='#fff';x.font=`64px ${D}`;x.fillText('JP ENTRENADOR',lx+ls+30,ly+82);
+  const h=hito(w,d),hechos=ORDER.filter(([a,b])=>isDone(a,b)).length,kg=kgMovidos(w,d);
+  x.fillStyle='#c8f135';x.font=`800 40px ${B}`;try{x.letterSpacing='6px';}catch(e){}x.fillText(h.eyebrow,80,1060);try{x.letterSpacing='0px';}catch(e){}
+  x.fillStyle='#fff';let fs=330;x.font=`${fs}px ${D}`;while(x.measureText(h.big).width>W-160&&fs>160){fs-=10;x.font=`${fs}px ${D}`;}x.fillText(h.big,72,1350);
+  x.fillStyle='#c8f135';x.font=`150px ${D}`;x.fillText(h.sub,80,1500);
+  const stats=[[String(nBloques(w,d)),'bloques'],[kg?kg.toLocaleString('es-AR'):'—','kg movidos'],[`${hechos}/${ORDER.length}`,'entrenamientos']];
+  stats.forEach(([v,l],i)=>{const bx=80+i*315,by=1560;x.fillStyle='rgba(255,255,255,.08)';rr(bx,by,290,170,26);x.fill();
+    x.fillStyle='#fff';x.font=`96px ${D}`;x.textAlign='center';x.fillText(v,bx+145,by+100);x.fillStyle='#c2c7b2';x.font=`600 32px ${B}`;x.fillText(l,bx+145,by+145);});
+  x.textAlign='center';x.fillStyle='#fff';x.font=`800 46px ${B}`;x.fillText(`Entreno con ${IG} 💪`,W/2,1840);x.textAlign='left';
+}
+function renderShare(ctx){
+  $('finBody').innerHTML=`<div class="share">
+    <h1>¿Lo compartís? 📸</h1>
+    <p class="shnote">Sacate una foto así como terminaste y subila a tu historia.</p>
+    <canvas class="storyprev" id="story" aria-label="Vista previa de tu historia"></canvas>
+    <div class="shrow"><button class="cta" id="camBtn">🤳 Selfie</button><button class="cta ghost" id="galBtn">🖼 Galería</button></div>
+    <input type="file" accept="image/*" capture="user" id="camIn" hidden><input type="file" accept="image/*" id="galIn" hidden>
+    <button class="cta ig" id="igBtn">Compartir en Instagram</button>
+    <p class="shnote" id="shHint">Etiquetame (${IG}) en la historia y te comparto 🙌</p>
+    <button class="cta ghost" id="shBack">Ahora no</button></div>`;
+  const cv=$('story'),redraw=()=>drawStory(cv,ctx);
+  redraw();LOGO.onload=redraw;
+  const pick=inp=>{const f=inp.files&&inp.files[0];if(!f)return;const im=new Image();im.onload=()=>{SHOT=im;redraw();};im.src=URL.createObjectURL(f);};
+  $('camBtn').onclick=()=>$('camIn').click();$('galBtn').onclick=()=>$('galIn').click();
+  $('camIn').onchange=()=>pick($('camIn'));$('galIn').onchange=()=>pick($('galIn'));
+  $('igBtn').onclick=async()=>{
+    await redraw();
+    cv.toBlob(async blob=>{
+      const file=new File([blob],'mi-entreno.png',{type:'image/png'});
+      try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:`Terminé mi entrenamiento 💪 ${IG}`});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mi-entreno.png';document.body.appendChild(a);a.click();a.remove();
+      $('shHint').textContent='La imagen se guardó. Abrí Instagram, creá una historia y elegila de tu galería.';
+    },'image/png');
+  };
+  $('shBack').onclick=renderHome;
+  show(vFin);
 }
 
 /* ══════════ PROGRESO (solo lectura) ══════════ */
